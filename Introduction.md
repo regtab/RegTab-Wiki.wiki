@@ -1,25 +1,25 @@
-# Regular Table Language (RTL) — Введение
+# Regular Table Language (RTL) — Introduction
 
-**Regular Table Language (RTL)** — это декларативный язык описания и обработки регулярных таблиц. Он предназначен для структурирования, анализа и трансформации табличных данных с помощью чётко заданных правил и атрибутов.
+**Regular Table Language (RTL)** is a declarative language for describing and processing regular tables. It is designed for structuring, analyzing, and transforming tabular data using clearly defined rules and attributes.
 
-В основе RTL лежит идея описания каждой ячейки таблицы через набор атрибутов, условий и действий, что позволяет задавать:
+RTL is based on the idea of describing each table cell through a set of attributes, conditions, and actions, which allows specifying:
 
-* Категории и типы данных (SCHEMA),
-* Логические связи между ячейками (RECORD, JOIN),
-* Условия отбора и фильтрации (cond),
-* Операции с содержимым (actions),
-* Структурирование сложных компонентов и выборов (struct, choice),
-* Поиск и навигацию по таблице (lookup).
+* Categories and data types (SCHEMA),
+* Logical relationships between cells (RECORD, JOIN),
+* Filtering and selection conditions (cond),
+* Content operations (actions),
+* Structuring of complex components and choices (struct, choice),
+* Table lookup and navigation (lookup).
 
-RTL широко используется для автоматического распознавания, нормализации и преобразования табличных данных в различных областях — от обработки финансовых отчётов до научных и технических таблиц.
+RTL is widely used for automatic recognition, normalization, and transformation of tabular data in various domains — from processing financial reports to scientific and technical tables.
 
-Основные преимущества RTL:
+Key advantages of RTL:
 
-* Явная декларативная модель описания таблиц,
-* Гибкость и расширяемость,
-* Возможность описания сложных структур и условий,
-* Поддержка динамического поиска и объединения данных.
+* Explicit declarative model for table description,
+* Flexibility and extensibility,
+* Capability to describe complex structures and conditions,
+* Support for dynamic data lookup and merging.
 
-В дальнейшем руководстве вы познакомитесь с ключевыми понятиями и конструкциями RTL, которые позволят эффективно работать с табличными данными любой сложности.
- 
-> Для изучеения RTL рекоментуем ознакомиться с его структурой [[StructureLanguage]] и подробными примерами [[Example]]
+In the following guide, you will become familiar with the key concepts and constructs of RTL that will enable you to work efficiently with tabular data of any complexity.
+
+> To learn RTL, we recommend exploring its structure [[StructureLanguage]] and detailed examples [[Example]]
