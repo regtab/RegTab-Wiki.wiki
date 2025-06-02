@@ -1,25 +1,27 @@
-# Логическая стркутура грамматики RTL
-> Эта страница представляет из себя логическое разбиение грамматики RTL (Regular Table Language) на блоки с краткими пояснениями для облегчения понимания структуры языка:
+# Logical Structure of RTL Grammar
+
+> This page provides a logical breakdown of the RTL (Regular Table Language) grammar into blocks with brief explanations to facilitate understanding of the language structure:
 
 ---
 
-## 📌 1. Основной синтаксис таблиц
-* `table` — корневой элемент. Состоит из одной или нескольких `subtable`.
+## 📌 1. Basic Table Syntax
 
-* `subtable` — подтаблица состоит из:
+* `table` — the root element. Consists of one or more `subtable`.
 
-  * одной или нескольких `row`, или
+* `subtable` — a subtable consists of:
 
-  * группы строк `rows`.
+  * one or more `row`, or
 
-* `rows` — группа строк, может сопровождаться условиями, действиями и квантификаторами (`+, *, ?`).
+  * a group of rows `rows`.
 
+* `rows` — a group of rows, may be accompanied by conditions, actions, and quantifiers (`+, *, ?`).
 
-```rtl 
-Выделяются [], (), {}
+```rtl
+Brackets used: [], (), {}
 ```
 
-**🔍 Пример:**
+**🔍 Example:**
+
 ```rtl
 [[(VAL: SCHEMA=COl ',' VAL: SCHEMA='UNIT')]
 [VAL: SCHEMA=COL]+
@@ -27,162 +29,196 @@
 
 ---
 
-## 📌 2. Строки и подстроки
-* `row` — строка с необязательной меткой, включает `subrows` или `copy`.
+## 📌 2. Rows and Subrows
 
-* `subrows` — одна или несколько `subrow` - подстрок, с возможным условием и действиями.
+* `row` — a row with an optional label, includes `subrows` or `copy`.
 
-* `subrow` — включает одну или несколько `cell`, либо `cells`.
+* `subrows` — one or more `subrow` — substrings with optional conditions and actions.
 
-* `cells` — группа ячеек, возможно с условием и действиями.
+* `subrow` — includes one or more `cell`, or `cells`.
 
-**🔍 Пример:**
+* `cells` — a group of cells, possibly with conditions and actions.
+
+**🔍 Example:**
+
 ```rtl
 [[ATTR]{2}[VAL: SCHEMA='YEAR']{2}[ATTR: PREFIX=UP]{2}]
 ```
+
 ---
 
-## 📌 3. Ячейки и их содержимое
-* `cell` — базовая ячейка, содержащая компоненты (`components`) или копию (`copy`).
+## 📌 3. Cells and Their Content
 
-* `components` — может включать:
+* `cell` — a basic cell containing `components` or a `copy`.
 
-  * одиночный `component`,
+* `components` — may include:
 
-  * `struct` (структура),
+  * a single `component`,
 
-  * `choice` (выбор).
-  > Может дополняться условиями (`cond`) и действиями (`actions`).
+  * `struct` (structure),
 
-**🔍 Пример:**
+  * `choice` (alternative).
+
+  > May be supplemented with `cond` (conditions) and `actions`.
+
+**🔍 Example:**
+
 ```rtl
 [@TEXT MATCHES '\s*–\s*' ? SKIP | 
 (VAL: SCHEMA='MIN' '–' VAL: SCHEMA='MAX' '\n' 
 VAL: SCHEMA='AVE'; RECORD=(CELL;(ROW:C0);(ROW:C1);(COL:R0);(COL:R2);(ROW:C5)))]
 ```
+
 ---
 
-## 📌 4. Компоненты
-* `component` — элемент, содержащий тип (`componentType`), действия и теги.
+## 📌 4. Components
 
-* `componentType` — определяет роль компонента: `ATTRIBUTE, VALUE, SKIPPED.`. Один из типов: `ATTR, VAL, SKIP, !VAL, !ATTR и пр`.
+* `component` — an element containing a `componentType`, actions, and tags.
 
-**🔍 Пример:**
+* `componentType` — defines the role of the component: `ATTRIBUTE, VALUE, SKIPPED.` One of the types: `ATTR, VAL, SKIP, !VAL, !ATTR`, etc.
+
+**🔍 Example:**
+
 ```rtl
 [ATTR][VAL][SKIP]
 ```
+
 ---
 
-## 📌 5. Метки, копии и квантификаторы
-* `label` — маркер: #имя.
+## 📌 5. Labels, Copies, and Quantifiers
 
-* `copy` — ссылка на другой элемент через тег:  `@имя, THIS и пр`.
+* `label` — a marker: #name.
 
-* `quantifier` — модификаторы количества:
+* `copy` — a reference to another element via tag: `@name, THIS`, etc.
 
-  * `?, *, +, {n}` — задают точное или повторяющееся количество (как в [RegExp](https://learn.microsoft.com/en-us/dotnet/standard/base-types/quantifiers-in-regular-expressions)).
+* `quantifier` — quantity modifiers:
 
-> Подробнее тут: [[LabelCopyQStructure]]
+  * `?, *, +, {n}` — define exact or repeated counts (as in [RegExp](https://learn.microsoft.com/en-us/dotnet/standard/base-types/quantifiers-in-regular-expressions)).
 
-**🔍 Пример:**
+> More details here: \[\[LabelCopyQStructure]]
+
+**🔍 Example:**
+
 ```rtl
 [SKIP]{4}
 ```
+
 ---
 
-## 📌 6. Действия
-* `actions` — группа `action`.
+## 📌 6. Actions
 
-* `action` — тип (`actionType`) и тело (`actionBody` или блок из нескольких тел).
+* `actions` — a group of `action`.
 
-* `actionType`: `FACTOR, PREFIX, SUFFIX, RECORD, JOIN, SCHEMA.` Подробнее: [[AttrStructure]]
+* `action` — includes `actionType` and `actionBody` or a block of multiple bodies.
 
-**🔍 Пример:**
+* `actionType`: `FACTOR, PREFIX, SUFFIX, RECORD, JOIN, SCHEMA.` More: \[\[AttrStructure]]
+
+**🔍 Example:**
+
 ```rtl
 [VAL: SCHEMA='VAL'; RECORD=((ROW:C0);(ROW:C4..5);(COL:R1);(UP{1}:C0#IND);(UP{1}:C1#UNIT))]
 ```
+
 ---
 
-## 📌 7. Условия
-* `cond` — одно или несколько выражений expr, разделённых `;`.
+## 📌 7. Conditions
 
-> Использует выражения вида: `@TEXT == 'abc'`, `@COLOR MATCHES 'red'` и др.
+* `cond` — one or more `expr` expressions separated by `;`.
 
-**🔍 Пример:**
+> Uses expressions like: `@TEXT == 'abc'`, `@COLOR MATCHES 'red'`, etc.
+
+**🔍 Example:**
+
 ```rtl
 [@TEXT MATCHES '\s*–\s*' ? SKIP | VAL: SCHEMA='MIN']
 ```
+
 ---
 
-## 📌 8. Структуры и выборы
-* `struct` — структурированный компонент (например, текстовая строка с разделителями).
-  > В контексте RTL под **структурой** понимается любой валидный RTL-компонент
+## 📌 8. Structures and Choices
 
-* `choice` — выбор между двумя альтернативами в зависимости от `cond`.
-  > `условие ? структура | альтернатива`
+* `struct` — a structured component (e.g., a text string with delimiters).
 
-**🔍 Пример:**
+  > In RTL, a **structure** means any valid RTL component.
+
+* `choice` — a conditional alternative between two structures.
+
+  > `condition ? structure | alternative`
+
+**🔍 Example:**
+
 ```rtl
 [@BLANK ? SKIP | VAL: SCHEMA=LEFT]
 ```
 
 ---
 
-## 📌 9. Поиск (`lookup`)
-* `lookup` — поиск других компонентов с указанием:
+## 📌 9. Lookup
+
+* `lookup` — searches for other components with:
 
   * `direction`,
 
-  * ограничения (`limit`),
+  * `limit`,
 
-  * условий (`where`).
+  * `where` conditions.
 
-* `direction` — направление поиска (`LEFT, RIGHT, UP, DOWN, ROW, COL, CELL`).
+* `direction` — search direction (`LEFT, RIGHT, UP, DOWN, ROW, COL, CELL`).
 
-* `where` — фильтрация по диапазону (`range`), индексу и тегам.
+* `where` — filtering by `range`, index, and tags.
 
-**🔍 Пример:**
+**🔍 Example:**
+
 ```rtl
 [VAL: SCHEMA=COL; RECORD=ROW; JOIN=(UP:@TEXT==THIS@TEXT)]
 ```
+
 ---
 
-## 📌 10. Диапазоны и индексы
-* `range` — строковые (`ROW`) или столбцовые (`COL`) диапазоны.
+## 📌 10. Ranges and Indexes
 
-* `componentIndex` — адресация к элементу внутри `struct`.
+* `range` — row (`ROW`) or column (`COL`) ranges.
 
-**🔍 Пример:**
+* `componentIndex` — addressing elements inside a `struct`.
+
+**🔍 Example:**
+
 ```rtl
 [VAL: RECORD=(COL:R1..R5)]
 ```
+
 ---
 
-## 📌 11. Выражения (`expr`)
-* Поддержка логических, арифметических, строковых, бинарных операций и литералов.
+## 📌 11. Expressions (`expr`)
 
-* Используются внутри условий (`cond`), действий (`actionBody`), и поиска (`lookup`).
+* Supports logical, arithmetic, string, binary operations, and literals.
 
-**🔍 Пример:**
+* Used within `cond` (conditions), `actionBody` (actions), and `lookup`.
+
+**🔍 Example:**
+
 ```rtl
 (UP:@TEXT==THIS@TEXT)
 ```
+
 ---
 
-## 📌 12. Лексика (лексемы и токены)
-* Литералы: `INT, DOUBLE, STRING, HEX.`
+## 📌 12. Lexicon (Lexemes and Tokens)
 
-* Символы: `()[]{}, ->, =, ?, :, ;, |, &&, || и др.`
+* Literals: `INT, DOUBLE, STRING, HEX.`
 
-* Ключевые слова: `LEFT, RIGHT, ROW, FACTOR, THIS, TRUE, FALSE и пр.`
+* Symbols: `()[]{}, ->, =, ?, :, ;, |, &&, ||`, etc.
 
-* Идентификаторы:
+* Keywords: `LEFT, RIGHT, ROW, FACTOR, THIS, TRUE, FALSE`, etc.
 
-  * `Теги — #имя,`
+* Identifiers:
 
-  * `Ссылки — @имя.`
+  * `Tags — #name,`
 
-**🔍 Пример:**
+  * `References — @name.`
+
+**🔍 Example:**
+
 ```rtl
 VAL#IND, @COLORED, THIS@TEXT
-``` 
+```
