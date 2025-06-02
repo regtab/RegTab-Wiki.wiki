@@ -1,57 +1,60 @@
-# Атрибуты RTL
-> Подробный разбор аттрибутов (RECORD=, JOIN=, PREFIX=, SUFFIX=, SCHEMA=)
+# RTL Attributes
+
+> A detailed breakdown of attributes (`RECORD=`, `JOIN=`, `PREFIX=`, `SUFFIX=`, `SCHEMA=`)
+
 ---
 
 ## 📌 1. `SCHEMA=...`
 
-`SCHEMA` — это тег или категория для ячейки (cell) или компонента. Он помогает структурировать и обозначить, что именно хранится в ячейке.
+`SCHEMA` is a tag or category for a cell or component. It helps structure and indicate what kind of data the cell contains.
 
-**🔍 Пример:**
+**🔍 Example:**
 
 ```rtl
 [VAL: SCHEMA='YEAR']
 ```
 
-**Визуализация:**
+**Visualization:**
 
-| Ячейка      | Описание           |
-| ----------- | ------------------ |
-| VAL         | Значение           |
-| SCHEMA=YEAR | Тип значения — год |
+| Cell        | Description       |
+| ----------- | ----------------- |
+| VAL         | The value         |
+| SCHEMA=YEAR | Value type — year |
 
 ---
 
 ## 📌 2. `RECORD=(...)`
 
-`RECORD` описывает способ записи или привязки значения к определённому месту таблицы. Например, указывает на позицию (ячейку) или диапазон ячеек, с которых брать значение.
+`RECORD` describes how a value is mapped or linked to a specific location in the table. It can point to a position (cell) or a range of cells from which to take the value.
 
-**Формат:**
-`RECORD=(адресация_к_ячейкам)`
+**Format:**
+`RECORD=(cell_addressing)`
 
-**🔍 Пример:**
+**🔍 Example:**
 
 ```rtl
 [VAL: SCHEMA='TEMP'; RECORD=(ROW; COL)]
 ```
 
-**Что это значит:**
-Значение берётся из текущей строки (`ROW`) и столбца (`COL`).
+**What it means:**
+The value is taken from the current row (`ROW`) and column (`COL`).
 
-**Визуализация:**
+**Visualization:**
 
 ```
 +--------------------+
-| Таблица            |
+|     Table          |
 |--------------------|
 |        | COL       |
-|  ROW   | значение  |
+|  ROW   | value     |
 |        |           |
 +--------------------+
 ```
 
-`RECORD=(ROW; COL)` — указание взять значение из конкретной ячейки по текущей строке и столбцу.
+`RECORD=(ROW; COL)` — instructs to take the value from the specific cell at the current row and column.
 
-**🔍 Пример 2:**
+**🔍 Example 2:**
+
 ```rtl
 [VAL: RECORD=(CELL=A1)]
 [VAL: RECORD=(RANGE=A1:B3)]
@@ -61,33 +64,33 @@
 
 ## 📌 3. `JOIN=(...)`
 
-`JOIN` описывает логику объединения значений из других ячеек или компонентов, например, для объединения текста, ссылок или дополнительных данных.
+`JOIN` describes the logic of merging values from other cells or components, for example, to concatenate text, links, or additional data.
 
-**Формат:**
-`JOIN=(направление:условие)`
+**Format:**
+`JOIN=(direction:condition)`
 
-**🔍 Пример:**
+**🔍 Example:**
 
 ```rtl
 [VAL; JOIN=(UP:@TEXT==THIS@TEXT)]
 ```
 
-**Что это значит:**
-Ищется ячейка выше (`UP`), у которой текст совпадает с текстом текущей ячейки (`THIS@TEXT`), и значения этих ячеек объединяются.
+**What it means:**
+It searches for a cell above (`UP`) whose text matches the current cell’s text (`THIS@TEXT`), and their values are joined.
 
-**Визуализация:**
+**Visualization:**
 
 ```
-Текущая ячейка
-   ↓
-+------------+
-| VAL        |  <-- объединить с
-+------------+
-| Ячейка ↑   |  <-- UP: @TEXT == THIS@TEXT
+Current cell  
+   ↓  
++------------+  
+| VAL        |  <-- join with  
++------------+  
+| Cell ↑     |  <-- UP: @TEXT == THIS@TEXT  
 +------------+
 ```
 
-**🔍 Пример 2:**
+**🔍 Example 2:**
 
 ```rtl
 [VAL: JOIN=(LEFT:@SCHEMA==‘YEAR’)]
@@ -97,62 +100,61 @@
 
 ## 📌 4. `PREFIX=...`
 
-`PREFIX` — префикс (значение, символ или текст), который добавляется перед содержимым ячейки.
+`PREFIX` is a prefix (value, symbol, or text) added before the cell’s content.
 
-**🔍 Пример:**
+**🔍 Example:**
 
 ```rtl
 [VAL: PREFIX='UP']
 ```
 
-**Визуализация:**
+**Visualization:**
 
-| Префикс | Значение ячейки |
-| ------- | --------------- |
-| UP      | 123             |
+| Prefix | Cell Value |
+| ------ | ---------- |
+| UP     | 123        |
 
-Вывод: `"UP123"`
+Output: `"UP123"`
 
 ---
 
 ## 📌 5. `SUFFIX=...`
 
-`SUFFIX` — суффикс, добавляемый после содержимого ячейки.
+`SUFFIX` is a suffix added after the cell’s content.
 
-**🔍 Пример:**
+**🔍 Example:**
 
 ```rtl
 [VAL: SUFFIX='°C']
 ```
 
-**Визуализация:**
+**Visualization:**
 
-| Значение ячейки | Суффикс |
-| --------------- | ------- |
-| 23              | °C      |
+| Cell Value | Suffix |
+| ---------- | ------ |
+| 23         | °C     |
 
-Вывод: `"23°C"`
-
----
-
-# Итоговая сводка в табличной форме
-
-| Атрибут  | Значение                  | Описание                                      | Визуализация (концептуально)              |
-| -------- | ------------------------- | --------------------------------------------- | ----------------------------------------- |
-| `SCHEMA` | `'YEAR'`, `'TEMP'` и др.  | Категория или тип данных ячейки               | Ячейка с пометкой типа                    |
-| `RECORD` | `(ROW; COL)`, `(CELL...)` | Связь с ячейкой или диапазоном таблицы        | Ячейка ↔ определённое место в таблице     |
-| `JOIN`   | `(UP:@TEXT==THIS@TEXT)`   | Объединение со значениями из соседних ячеек   | Ячейка + ячейка сверху с таким же текстом |
-| `PREFIX` | `'UP'`, `'+'` и др.       | Текст или символ, добавляемый перед значением | UP + значение                             |
-| `SUFFIX` | `'°C'`, `'%'` и др.       | Текст или символ, добавляемый после значения  | Значение + °C                             |
+Output: `"23°C"`
 
 ---
 
-# Где используются атрибуты
+# Summary Table
 
-Атрибуты могут применяться в:
+| Attribute | Value                     | Description                              | Conceptual Visualization              |
+| --------- | ------------------------- | ---------------------------------------- | ------------------------------------- |
+| `SCHEMA`  | `'YEAR'`, `'TEMP'`, etc.  | Category or type of the cell’s data      | Cell marked with a data type          |
+| `RECORD`  | `(ROW; COL)`, `(CELL...)` | Link to a cell or table range            | Cell ↔ specific position in the table |
+| `JOIN`    | `(UP:@TEXT==THIS@TEXT)`   | Merge with values from neighboring cells | Cell + cell above with the same text  |
+| `PREFIX`  | `'UP'`, `'+'`, etc.       | Text or symbol added before the value    | UP + value                            |
+| `SUFFIX`  | `'°C'`, `'%'`, etc.       | Text or symbol added after the value     | Value + °C                            |
 
-- Обозначении смысла данных (`SCHEMA`)
-- Привязке к структуре таблицы (`RECORD`)
-- Объединении логически связанных ячеек (`JOIN`)
-- Форматировании отображения (`PREFIX`, `SUFFIX`)
- 
+---
+
+# Where Attributes Are Used
+
+Attributes can be used for:
+
+* Defining the meaning of data (`SCHEMA`)
+* Binding to table structure (`RECORD`)
+* Merging logically related cells (`JOIN`)
+* Display formatting (`PREFIX`, `SUFFIX`)
