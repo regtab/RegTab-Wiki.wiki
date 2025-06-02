@@ -1,37 +1,38 @@
-# Метки, копии и квантификаторы в RTL
-> Это один из самых мощных и гибких механизмов языка RTL.
+# Labels, Copies, and Quantifiers in RTL
+
+> This is one of the most powerful and flexible mechanisms of the RTL language.
 
 ---
 
-## 📌 1. Метки (Labels)
+## 📌 1. Labels
 
-**Метка** в RTL позволяет обозначить определённую структуру (строку, колонку, компонент), чтобы потом к ней обращаться по имени.
+A **label** in RTL allows you to mark a specific structure (a row, column, or component) so that you can later reference it by name.
 
 ```rtl
 [VAL#TAG: ...]
 ```
 
-**🔍 Пример:**
+**🔍 Example:**
 
 ```rtl
 [VAL#HEADER: SCHEMA='HEAD']
 ```
 
-Теперь мы можем использовать `COPY=VAL#HEADER`, чтобы сослаться на эту метку и вставить копию.
+Now we can use `COPY=VAL#HEADER` to refer to this label and insert a copy.
 
 ---
 
-## 📌 2. Копии (Cloning by Label)
+## 📌 2. Copies (Cloning by Label)
 
-Копия позволяет многократно использовать ранее определённую структуру. Обычно применяется для повторного использования строк, колонок или компонентов.
+A copy allows you to reuse a previously defined structure multiple times. It is commonly used for reusing rows, columns, or components.
 
-**🔍 Пример:**
+**🔍 Example:**
 
 ```rtl
 [COPY=VAL#TAG]
 ```
 
-📌 Пример:
+📌 Example:
 
 ```rtl
 [VAL#HEADER: SCHEMA='HEAD']
@@ -42,25 +43,24 @@
 ]
 ```
 
-В этом примере строка с `SCHEMA='HEAD'` будет продублирована в таблице на месте копии.
+In this example, the row with `SCHEMA='HEAD'` will be duplicated inside the table at the location of the copy.
 
 ---
 
-## 📌 3. Квантификаторы (QUANTIFIER)
+## 📌 3. Quantifiers
 
-Квантификатор указывает, **сколько раз** должна быть повторена структура. Он работает **в паре с меткой**, чтобы создать набор одинаковых по структуре, но разных по значению компонентов.
+A **quantifier** specifies **how many times** a structure should be repeated. It works **in combination with a label** to create a set of components that share the same structure but may have different values.
 
 ```rtl
 [VAL#ENTRY: QUANTIFIER=3; SCHEMA='LINE']
 ```
 
-**🔍 Пример:**
+**🔍 Example:**
 
 ```rtl
 [VAL#ITEM: QUANTIFIER=2; SCHEMA='PRODUCT'; RECORD=(name, price)]
 ```
 
-Это создаст **2 строки**, каждая с `SCHEMA='PRODUCT'`, где можно позже подставить разные `name` и `price` через сопоставление или заполнение.
+This will generate **2 rows**, each with `SCHEMA='PRODUCT'`, where different values for `name` and `price` can be inserted later through matching or filling.
 
 ---
- 
