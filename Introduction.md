@@ -1,25 +1,26 @@
 # Regular Table Language (RTL) — Introduction
 
-**Regular Table Language (RTL)** is a declarative language for describing and processing regular tables. It is designed for structuring, analyzing, and transforming tabular data using clearly defined rules and attributes.
+**Regular Table Language (RTL)** is a declarative, case-insensitive language for describing and transforming regular tables. It is designed to recognize, normalize, and extract structured data from tabular sources using clearly defined patterns.
 
-RTL is based on the idea of describing each table cell through a set of attributes, conditions, and actions, which allows specifying:
+RTL describes how to read each part of a table — headers, values, blanks — and how to assemble the extracted pieces into flat records. A pattern specifies:
 
-* Categories and data types (SCHEMA),
-* Logical relationships between cells (RECORD, JOIN),
-* Filtering and selection conditions (cond),
-* Content operations (actions),
-* Structuring of complex components and choices (struct, choice),
-* Table lookup and navigation (lookup).
+* **Component roles** — `ATTR` (header/attribute), `VAL` (value to extract), `SKIP` (ignore)
+* **Schema assignment** — what category or attribute name a value carries (`SCHEMA`)
+* **Record assembly** — how multiple values are linked into one output record (`RECORD`, `JOIN`)
+* **Content parsing** — splitting compound cell text into multiple values (`struct`)
+* **Conditional handling** — dealing with blank cells, merged headers, and repeating blocks (`cond`, `choice`, `rows`/`cells` groups)
+* **Lookup and navigation** — referencing values from neighboring cells (`UP`, `DOWN`, `LEFT`, `RIGHT`, `COL`, `ROW`, ...)
+* **Repetition** — matching variable numbers of rows, columns, and blocks (`?`, `*`, `+`, `{n}`)
+* **Global settings** — optional table-level configuration (`<key=value>`)
 
-RTL is widely used for automatic recognition, normalization, and transformation of tabular data in various domains — from processing financial reports to scientific and technical tables.
+RTL is used for automatic processing of tables from financial reports, scientific publications, equipment passports, ecological data, and more.
 
 Key advantages of RTL:
 
-* Explicit declarative model for table description,
-* Flexibility and extensibility,
-* Capability to describe complex structures and conditions,
-* Support for dynamic data lookup and merging.
+* Explicit declarative model — patterns are readable and auditable
+* Flexible repetition and grouping via quantifiers
+* Rich lookup system for resolving headers and context from any direction
+* Struct parsing for compound cell values
+* Literal constants can be injected directly into extracted records
 
-In the following guide, you will become familiar with the key concepts and constructs of RTL that will enable you to work efficiently with tabular data of any complexity.
-
-> To learn RTL, we recommend exploring its structure [[StructureLanguage]] and detailed examples [[Example]]
+> To learn RTL, start with the grammar overview [[StructureLanguage]], study the action attributes [[AttrStructure]], and explore worked [[Example]]s.
