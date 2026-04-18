@@ -25,7 +25,7 @@ RTL is **case-insensitive** — `VAL`, `val`, and `Val` are all equivalent.
 **🔍 Example:**
 
 ```rtl
-<encoding='utf-8'>
+<basic-filed-index=1>
 [[VAL: SCHEMA=COL]
  [VAL: SCHEMA=COL]+]
 ```
