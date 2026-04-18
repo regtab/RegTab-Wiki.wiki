@@ -1,66 +1,118 @@
 # Labels, Copies, and Quantifiers in RTL
 
-> This is one of the most powerful and flexible mechanisms of the RTL language.
+> These mechanisms control reuse, referencing, and repetition of structural elements in RTL patterns.
 
 ---
 
 ## 📌 1. Labels
 
-A **label** in RTL allows you to mark a specific structure (a row, column, or component) so that you can later reference it by name.
+A **label** is a named marker placed **before** a `[...]` row or cell construct using the `#name` syntax (a TAG token).
+Labels allow that construct to be referenced later via a **copy**.
+
+**Syntax:**
 
 ```rtl
-[VAL#TAG: ...]
+#label_name [row or cell content]
 ```
 
-**🔍 Example:**
+**🔍 Example — labeling a row:**
 
 ```rtl
-[VAL#HEADER: SCHEMA='HEAD']
+#header_row [ATTR][VAL: SCHEMA='YEAR']
 ```
 
-Now we can use `COPY=VAL#HEADER` to refer to this label and insert a copy.
+The row is now accessible by the name `#header_row`.
 
 ---
 
-## 📌 2. Copies (Cloning by Label)
+## 📌 2. Tags on Components
 
-A copy allows you to reuse a previously defined structure multiple times. It is commonly used for reusing rows, columns, or components.
+Components inside a cell can carry one or more **tags** as type markers. These tags appear between the component type and the colon:
+
+```rtl
+[VAL #ind #unit : SCHEMA='VALUE']
+```
+
+Tags on components can be targeted in **lookup** `where` clauses:
+
+```rtl
+(UP: #ind)       // search upward for a component tagged #ind
+(LEFT{2}: #unit) // search 2 cells left for a component tagged #unit
+```
+
+---
+
+## 📌 3. Copies
+
+A **copy** substitutes the content of a labeled row or cell by placing its `#tag` inside brackets:
+
+```rtl
+[#label_name]
+```
 
 **🔍 Example:**
 
 ```rtl
-[COPY=VAL#TAG]
-```
-
-📌 Example:
-
-```rtl
-[VAL#HEADER: SCHEMA='HEAD']
+#hrow [ATTR][VAL: SCHEMA='YEAR']   // define and label a row
 ...
-[TABLE:
-  [COPY=VAL#HEADER]
-  [VAL: SCHEMA='DATA']
-]
+[#hrow]                             // copy the labeled row here
 ```
-
-In this example, the row with `SCHEMA='HEAD'` will be duplicated inside the table at the location of the copy.
 
 ---
 
-## 📌 3. Quantifiers
+## 📌 4. Quantifiers
 
-A **quantifier** specifies **how many times** a structure should be repeated. It works **in combination with a label** to create a set of components that share the same structure but may have different values.
+A **quantifier** specifies how many times a bracketed construct (`[...]` or `{...}`) should repeat.
+It is written **directly after** the closing bracket.
+
+| Quantifier | Meaning              |
+|------------|----------------------|
+| `?`        | zero or one time     |
+| `*`        | zero or more times   |
+| `+`        | one or more times    |
+| `{n}`      | exactly `n` times    |
+
+**🔍 Examples:**
 
 ```rtl
-[VAL#ENTRY: QUANTIFIER=3; SCHEMA='LINE']
+[SKIP]{4}              // exactly 4 skip cells in a subrow
+[VAL: SCHEMA=UP]+      // one or more value cells
+[ATTR]?                // optional attribute cell
+{[ATTR][VAL]}+         // one or more attr+val cell groups
 ```
 
-**🔍 Example:**
+Quantifiers apply to any bracketed construct:
 
-```rtl
-[VAL#ITEM: QUANTIFIER=2; SCHEMA='PRODUCT'; RECORD=(name, price)]
-```
-
-This will generate **2 rows**, each with `SCHEMA='PRODUCT'`, where different values for `name` and `price` can be inserted later through matching or filling.
+- Individual **cells**: `[VAL]+`
+- **Cell groups** (`cells`): `{cond? actions? cell+}*`
+- **Rows**: `[subrow content]{3}`
+- **Row groups** (`rows`): `{cond? actions? row+}?`
 
 ---
+
+## 📌 5. Combining All Three
+
+Labels, tags, copies, and quantifiers can be composed freely:
+
+```rtl
+// Label a repeated row
+#data_row [VAL: SCHEMA=UP]+
+
+// Tag a component and reference it in a lookup
+[VAL #key : SCHEMA='ID']
+[VAL: RECORD=(LEFT: #key)]
+
+// Quantified cell group with condition
+{@blank ? [SKIP]{3}}?
+```
+
+---
+
+## 📌 6. Summary
+
+| Concept     | Syntax                    | Where it appears                  |
+|-------------|---------------------------|-----------------------------------|
+| Label       | `#name` before `[...]`    | rows, cells                       |
+| Component tag | `#name` inside component| `component` type list             |
+| Copy        | `[#name]` as row/cell body | inside row or cell brackets      |
+| Quantifier  | `?`, `*`, `+`, `{n}` after `]` or `}` | rows, cells, groups |
