@@ -1,224 +1,257 @@
 # Logical Structure of RTL Grammar
 
-> This page provides a logical breakdown of the RTL (Regular Table Language) grammar into blocks with brief explanations to facilitate understanding of the language structure:
+> A logical breakdown of the RTL (Regular Table Language) grammar with explanations to help understand the language structure.
+
+RTL is **case-insensitive** — `VAL`, `val`, and `Val` are all equivalent.
 
 ---
 
 ## 📌 1. Basic Table Syntax
 
-* `table` — the root element. Consists of one or more `subtable`.
+- `table` — the root element. Optionally starts with `settings`, then one or more `subtable`.
 
-* `subtable` — a subtable consists of:
+- `settings` — global table settings enclosed in `<...>`:
 
-  * one or more `row`, or
+  ```rtl
+  <key1=value1; key2=value2>
+  ```
 
-  * a group of rows `rows`.
+  Settings values may be integers, strings, or booleans (`true`/`false`).
 
-* `rows` — a group of rows, may be accompanied by conditions, actions, and quantifiers (`+, *, ?`).
-
-```rtl
-Brackets used: [], (), {}
-```
+- `subtable` — consists of:
+  - one or more `row`, or
+  - a `rows` group `{...}` with optional conditions, actions, and a quantifier.
 
 **🔍 Example:**
 
 ```rtl
-[[(VAL: SCHEMA=COl ',' VAL: SCHEMA='UNIT')]
-[VAL: SCHEMA=COL]+
+<encoding='utf-8'>
+[[VAL: SCHEMA=COL]
+ [VAL: SCHEMA=COL]+]
 ```
 
 ---
 
 ## 📌 2. Rows and Subrows
 
-* `row` — a row with an optional label, includes `subrows` or `copy`.
+- `row` — enclosed in `[...]`, contains `subrows` or a `copy`. Has optional label before it and quantifier after.
 
-* `subrows` — one or more `subrow` — substrings with optional conditions and actions.
+- `subrows` — one or more `subrow`, optionally preceded by a condition and/or actions.
 
-* `subrow` — includes one or more `cell`, or `cells`.
+- `subrow` — one or more `cell` elements inline, or a `cells` group `{...}`.
 
-* `cells` — a group of cells, possibly with conditions and actions.
+- `cells` — a group of cells in `{...}` with optional condition, actions, and quantifier.
 
 **🔍 Example:**
 
 ```rtl
-[[ATTR]{2}[VAL: SCHEMA='YEAR']{2}[ATTR: PREFIX=UP]{2}]
+[ATTR][VAL: SCHEMA='YEAR']    // subrow with two cells
+{SCHEMA=LEFT [ATTR][VAL]}{2}  // cells group repeated twice
 ```
 
 ---
 
 ## 📌 3. Cells and Their Content
 
-* `cell` — a basic cell containing `components` or a `copy`.
+- `cell` — enclosed in `[...]`, contains `components` or a `copy`. Has optional label and quantifier.
 
-* `components` — may include:
+- `components` — may include:
+  - a single `component`,
+  - a `struct` (structured text pattern),
+  - a `structx` (extended multi-part structure),
+  - a `choice` (conditional alternative).
 
-  * a single `component`,
-
-  * `struct` (structure),
-
-  * `choice` (alternative).
-
-  > May be supplemented with `cond` (conditions) and `actions`.
+  > May be preceded by a `cond` (condition) and followed by `actions`.
 
 **🔍 Example:**
 
 ```rtl
-[@TEXT MATCHES '\s*–\s*' ? SKIP | 
-(VAL: SCHEMA='MIN' '–' VAL: SCHEMA='MAX' '\n' 
-VAL: SCHEMA='AVE'; RECORD=(CELL;(ROW:C0);(ROW:C1);(COL:R0);(COL:R2);(ROW:C5)))]
+[@BLANK ? SKIP | VAL: SCHEMA=LEFT]   // conditional: skip if blank, else value
 ```
 
 ---
 
 ## 📌 4. Components
 
-* `component` — an element containing a `componentType`, actions, and tags.
+- `component` — an element with a `componentType`, optional match expression (`= expr`), optional tags, and optional actions.
 
-* `componentType` — defines the role of the component: `ATTRIBUTE, VALUE, SKIPPED.` One of the types: `ATTR, VAL, SKIP, !VAL, !ATTR`, etc.
+- `componentType`:
+  - `ATTR` (or `ATTRIBUTE`) — marks the cell as an attribute/header
+  - `VAL` (or `VALUE`) — extracts the cell's value
+  - `SKIP` (or `SKIPPED`) — skips the cell without extracting
 
 **🔍 Example:**
 
 ```rtl
-[ATTR][VAL][SKIP]
+[ATTR][VAL][SKIP]                     // attribute, value, skipped
+[VAL #ind : SCHEMA='INDEX']           // value tagged #ind
 ```
 
 ---
 
 ## 📌 5. Labels, Copies, and Quantifiers
 
-* `label` — a marker: #name.
+- **label** — `#name` placed before `[...]` marks a row or cell for later reuse.
+- **copy** — `[#name]` inside a row or cell substitutes the labeled structure.
+- **quantifier** — placed after `]` or `}`: `?`, `*`, `+`, `{n}`.
 
-* `copy` — a reference to another element via tag: `@name, THIS`, etc.
-
-* `quantifier` — quantity modifiers:
-
-  * `?, *, +, {n}` — define exact or repeated counts (as in [RegExp](https://learn.microsoft.com/en-us/dotnet/standard/base-types/quantifiers-in-regular-expressions)).
-
-> More details here: \[\[LabelCopyQStructure]]
+> More details: [[LabelCopyQStructure]]
 
 **🔍 Example:**
 
 ```rtl
-[SKIP]{4}
+[SKIP]{4}       // 4 skip cells
+[VAL]+          // one or more value cells
+{[ATTR][VAL]}+  // repeated attr+val group
 ```
 
 ---
 
 ## 📌 6. Actions
 
-* `actions` — a group of `action`.
+- `actions` — one or more `action` separated by `;`.
+- `action` — `actionType = actionBody` or `actionType = (body1; body2; ...)`.
+- `actionType`: `FACTOR`, `PREFIX`, `SUFFIX`, `RECORD`, `JOIN`, `SCHEMA`.
 
-* `action` — includes `actionType` and `actionBody` or a block of multiple bodies.
-
-* `actionType`: `FACTOR, PREFIX, SUFFIX, RECORD, JOIN, SCHEMA.` More: \[\[AttrStructure]]
+> More details: [[AttrStructure]]
 
 **🔍 Example:**
 
 ```rtl
-[VAL: SCHEMA='VAL'; RECORD=((ROW:C0);(ROW:C4..5);(COL:R1);(UP{1}:C0#IND);(UP{1}:C1#UNIT))]
+[VAL: SCHEMA='VALUE'; RECORD=(COL; ROW)]
+[VAL: SCHEMA=UP; JOIN=(UP:@TEXT==THIS@TEXT)]
 ```
 
 ---
 
 ## 📌 7. Conditions
 
-* `cond` — one or more `expr` expressions separated by `;`.
-
-> Uses expressions like: `@TEXT == 'abc'`, `@COLOR MATCHES 'red'`, etc.
+- `cond` — one or more `expr` expressions separated by `;`.
+- Used as guards: `cond ? component_if_true | component_if_false` (choice) or `cond ?` before subrows/cells.
 
 **🔍 Example:**
 
 ```rtl
-[@TEXT MATCHES '\s*–\s*' ? SKIP | VAL: SCHEMA='MIN']
+[@BLANK ? SKIP | VAL: SCHEMA='DATA']   // skip if cell is blank
+[!@blank ? VAL]{3}                     // 3 values only when not blank
 ```
 
 ---
 
 ## 📌 8. Structures and Choices
 
-* `struct` — a structured component (e.g., a text string with delimiters).
+- `struct` — parses structured cell text: `("start" component "sep" component "end")`.
 
-  > In RTL, a **structure** means any valid RTL component.
+  > Used for cells whose content encodes multiple values (e.g. `"0.05-1.26/0.27"`).
 
-* `choice` — a conditional alternative between two structures.
+- `structx` — an extended structure allowing multiple `struct`-like sub-patterns, each optionally with a quantifier.
 
-  > `condition ? structure | alternative`
+- `choice` — `cond ? left | right` selects between two components or structs based on a condition.
 
 **🔍 Example:**
 
 ```rtl
-[@BLANK ? SKIP | VAL: SCHEMA=LEFT]
+(VAL: SCHEMA='MIN' '-' VAL: SCHEMA='MAX' '/' VAL: SCHEMA='AVE')
 ```
+
+Parses `"0.05-1.26/0.27"` into three separate values.
 
 ---
 
 ## 📌 9. Lookup
 
-* `lookup` — searches for other components with:
+- `lookup` — finds related components to use as action values.
+- **Simple form**: `direction` or `direction{limit}`
+- **Full form**: `(direction limit? : where? cond?)`
 
-  * `direction`,
+### Directions
 
-  * `limit`,
+Standard directions (relative to the current cell):
 
-  * `where` conditions.
+| Token  | Meaning                              |
+|--------|--------------------------------------|
+| `LEFT` | left in the current row              |
+| `RIGHT`| right in the current row             |
+| `UP`   | upward in the current column         |
+| `DOWN` | downward in the current column       |
+| `ROW`  | scan left-to-right across rows       |
+| `COL`  | scan top-to-bottom across columns    |
+| `CELL` | the current cell itself              |
 
-* `direction` — search direction (`LEFT, RIGHT, UP, DOWN, ROW, COL, CELL`).
+Sub-table directions (prefixed with `$`):
 
-* `where` — filtering by `range`, index, and tags.
+| Token    | Meaning                              |
+|----------|--------------------------------------|
+| `$LEFT`  | left within the sub-table            |
+| `$RIGHT` | right within the sub-table           |
+| `$UP`    | upward within the sub-table          |
+| `$DOWN`  | downward within the sub-table        |
+| `$ROW`   | scan rows within the sub-table       |
+| `$COL`   | scan columns within the sub-table    |
 
 **🔍 Example:**
 
 ```rtl
-[VAL: SCHEMA=COL; RECORD=ROW; JOIN=(UP:@TEXT==THIS@TEXT)]
+[VAL: RECORD=(COL; ROW)]               // dimensions from column and row
+[VAL: SCHEMA=UP]                       // schema from cell above
+(UP{2}: C0 #tag)                       // 2 cells up, column 0, tagged #tag
 ```
 
 ---
 
 ## 📌 10. Ranges and Indexes
 
-* `range` — row (`ROW`) or column (`COL`) ranges.
+- `range` — row (`R`) or column (`C`) ranges used in `where` clauses.
 
-* `componentIndex` — addressing elements inside a `struct`.
+  ```rtl
+  R0         // row 0 (absolute)
+  C+1..+2    // columns from current+1 to current+2 (relative)
+  RMIN..MAX  // all rows
+  ```
+
+- `componentIndex` — addresses a component inside a `struct` cell: `E0`, `E1`, ...
 
 **🔍 Example:**
 
 ```rtl
-[VAL: RECORD=(COL:R1..R5)]
+RECORD=(ROW:C0)       // column 0 of the current row
+RECORD=(COL:R1..R5)   // rows 1–5 of the current column
 ```
 
 ---
 
 ## 📌 11. Expressions (`expr`)
 
-* Supports logical, arithmetic, string, binary operations, and literals.
+- Supports logical, arithmetic, string, comparison, and binary operations.
+- Used in `cond`, `actionBody`, and `lookup` conditions.
+- `THIS` refers to the cell from which the lookup was triggered.
 
-* Used within `cond` (conditions), `actionBody` (actions), and `lookup`.
+**Operators:**
+
+| Type        | Operators                              |
+|-------------|----------------------------------------|
+| Comparison  | `==`, `!=`, `<`, `<=`, `>`, `>=`       |
+| Containment | `CONTAINS`, `MATCHES`                  |
+| Logical     | `&&` / `AND`, `\|\|` / `OR`, `!` / `NOT` |
+| Arithmetic  | `+`, `-`, `*`, `%`                     |
+
+**Properties** (prefixed `@`): `@TEXT`, `@BLANK`, `@COLOR`, `@VALUE`, etc.
 
 **🔍 Example:**
 
 ```rtl
-(UP:@TEXT==THIS@TEXT)
+@TEXT == THIS@TEXT     // text of found cell equals text of current cell
+!@blank                // cell is not blank
+@value > 0
 ```
 
 ---
 
-## 📌 12. Lexicon (Lexemes and Tokens)
+## 📌 12. Lexicon
 
-* Literals: `INT, DOUBLE, STRING, HEX.`
-
-* Symbols: `()[]{}, ->, =, ?, :, ;, |, &&, ||`, etc.
-
-* Keywords: `LEFT, RIGHT, ROW, FACTOR, THIS, TRUE, FALSE`, etc.
-
-* Identifiers:
-
-  * `Tags — #name,`
-
-  * `References — @name.`
-
-**🔍 Example:**
-
-```rtl
-VAL#IND, @COLORED, THIS@TEXT
-```
+- Literals: `INT`, `DOUBLE`, `STRING` (`"..."` or `'...'`), `HEX` (`0x...`), `TRUE`/`FALSE`
+- Symbols: `[]`, `{}`, `()`, `?`, `+`, `*`, `{n}`, `:`, `;`, `|`, `&&`, `||`, `..`
+- Tags: `#name` — label or component tag
+- Property references: `@name` — cell property
+- `THIS` — the triggering cell
+- Line comments: `// comment`
